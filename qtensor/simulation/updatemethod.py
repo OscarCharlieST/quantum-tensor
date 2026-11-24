@@ -140,6 +140,9 @@ def fast(tensor, H_eff, dt):
 # Split methods for centred tensor and bond-centred tensor
 
 def apply_Heff_parts(C, W, L, R,):
+    """
+    Contract an MPS-like tensor C with environements and an MPO tnesor W. In TDVP this is used to apply H_eff to C.
+    """
     con1 = ncon((C, L),
                 ((-1, 1,-3), (1, -2, -4)))
     con2 = ncon((con1, W), 

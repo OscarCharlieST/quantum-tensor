@@ -180,7 +180,10 @@ def contract_right(R, A, W):
 
 def tilted_ising(J=1, h=0.25, g=-0.525, N=1):
     """
-    Default parameters taken from 1702.08894
+    Default parameters are the numbers quoted in 1702.08894, but that paper
+    uses spin-1/2 S = sigma/2 (H = J SxSx + hx Sx + hz Sz), so these defaults
+    are NOT its model; in this Pauli convention it is J=0.25, h=0.125,
+    g=-0.2625 (see lyapunov/relaxation/README.md).
     Construct the tilted Ising Hamiltonian for N spins as an MPO.
     H = J z_i z_i+1 + h z_i + g x_i
     where z_i and x_i are the Pauli Z and X operators, respectively.

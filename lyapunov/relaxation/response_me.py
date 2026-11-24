@@ -416,15 +416,15 @@ def load_response(path):
 
 ###
 
-run_params = {'L': 8, 'chi': 8, 'beta': 0.01, 'n': 1,
+run_params = {'L': 101, 'chi': 32, 'beta': 0.01, 'n': 1,
                 'J': 0.25, 'h': 0.125, 'g': -0.2625, 
                 'times': np.linspace(0, 100, 1000), 
-                'loops': 100, 'steps': 100, 'noise': 1e-14, 'seed': 42}
+                'loops': 500, 'steps': 100, 'noise': 1e-14, 'seed': 42}
 
 if __name__ == "__main__" :
     # Check run parameters don't already exist in run directory
     base = run_params
-    scan_params = [base | {"loops": l} for l in (100, 200,)]
+    scan_params = [base | {"g": g} for g in (-0.35, -0.3, -0.2625, -0.2, -0.15, -0.1)]
     compare_response(scan_params, compute_missing=True)
 
 
