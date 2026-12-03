@@ -361,13 +361,14 @@ def get_response(**params):
     fname = response_filename(**params)
     path = os.path.join(RUN_DIR, fname)
     if os.path.exists(path):
+        print("Response calculation already exists. Loading response...")
         return load_response(path)
     else:
         D, C_t, times, omega, weights, a, b = run_response(**params, save=False)
         save_response(path, {"D": D, "C_t": C_t, "omega": omega, "times": params['times'], "weights": weights, "a": a, "b": b}, params)
         return {"D": D, "C_t": C_t, "times": params['times'], "omega": omega, "weights": weights, "a": a, "b": b}, params
 
-def compare_response(param_list, compute_missing=False):
+def compare_response(param_list, compute_missing=False, t_min=0.1, n_t=2000):
     missing_runs = [p for p in param_list if not os.path.exists(os.path.join(RUN_DIR, response_filename(**p)))]
     print(f"Missing runs: {len(missing_runs)}.")
     if not compute_missing:
@@ -377,27 +378,48 @@ def compare_response(param_list, compute_missing=False):
     var_params = [k for k in param_list[0] if k != "times"
                   and len({p[k] for p in param_list}) > 1]
 
-    fig, ax = plt.subplots(1, 2, figsize=(12,5))
-    for r in runs:
-        param_label = ", ".join(f'{k} = {r[1][k]}' for k in var_params)
-        ax[0].plot(r[0]['times'], r[0]['C_t'], label=param_label)
-        ax[0].set_xlabel("Time")
-        ax[0].set_ylabel("Current-Current Response C(t)")
-        ax[0].set_title("Current-Current Response Function")
+    colours = plt.cm.viridis(np.linspace(0.8, 0.1, len(runs)))
 
-        ax[1].plot(r[0]['times'], r[0]['D'], label=param_label)
-        ax[1].set_xlabel("Time")
-        ax[1].set_ylabel("Diffusion Coefficient D(t)")
-        ax[1].set_title("Diffusion Coefficient Estimate")
+    fig, ax = plt.subplots(1, 3, figsize=(18,5))
+    for (r, p), c in zip(runs, colours):
+        param_label = ", ".join(f'{k} = {p[k]}' for k in var_params)
+        omega, weights = r["omega"], r["weights"]
+        q = 2 * np.pi * p["n"] / p["L"]
+        # Different times for different plots
+        t_lin = np.linspace(0, 0.47 * p["loops"], n_t)
+        t_log = np.geomspace(t_min, r["times"][-1], n_t)
 
-    ax[0].legend()
+        C_hh = 2 * np.cos(np.outer(t_lin, omega)) @ weights      
+        C_hh0 = 2 * np.sum(weights)
+        C_JJ = current_response(t_log, omega, weights, q)
+        C_JJ0 = current_response(np.zeros(1), omega, weights, q)[0]
+
+        ax[0].plot(t_lin, C_hh / C_hh0, color=c, label=param_label)
+        ax[1].plot(r["times"], r["D"], color=c, label=param_label)  
+        ax[2].plot(t_log, C_JJ / C_JJ0, color=c, label=param_label)
+
+    ax[0].set_xlabel("Time")
+    ax[0].set_yscale("log")
+    ax[0].set_ylabel(r"$C_{hh}(q,t) / C_{hh}(q,0)$")
+    ax[0].set_title("Energy-density response")
+
+    ax[1].set_xlabel("Time")
+    ax[1].set_ylabel("Diffusion Coefficient D(t)")
+    ax[1].set_title("Diffusion Coefficient Estimate")
+
+    ax[2].set_xscale("log")
+    ax[2].set_xlabel("Time")
+    ax[2].set_ylabel(r"$C_{JJ}(q,t) / C_{JJ}(q,0)$")
+    ax[2].set_title("Current-current response (Green-Kubo integrand)")
+    ax[2].axhline(0, color="grey", lw=0.5)
+
+    ax[0].legend(frameon=False)
+    fig.tight_layout()
 
     tag = "_".join(f"{k}-" + "-".join(f"{p[k]:g}" for p in param_list) for k in var_params)
     fname = os.path.join(FIG_DIR, f"scan_{tag}_" + response_filename(**param_list[0]).replace('.h5', '.png'))
     fig.savefig(fname)
     plt.show()
-
-    pass
 
 def response_filename(**params):
     return f"TFI_J_{params['J']}_h_{params['h']}_g_{params['g']}_L_{params['L']}_D_{params['chi']}_beta_{params['beta']:g}_noise_{params['noise']:g}_seed_{params['seed']}_response_n_{params['n']}_m_{params['loops']}.h5"
@@ -424,7 +446,7 @@ run_params = {'L': 101, 'chi': 32, 'beta': 0.01, 'n': 1,
 if __name__ == "__main__" :
     # Check run parameters don't already exist in run directory
     base = run_params
-    scan_params = [base | {"g": g} for g in (-0.35, -0.3, -0.2625, -0.2, -0.15, -0.1)]
+    scan_params = [base | {"beta": b} for b in (0.1, 0.2, 0.3, 0.4)]
     compare_response(scan_params, compute_missing=True)
 
 
