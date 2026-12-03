@@ -277,7 +277,6 @@ def state_filename(**params):
 
 
 def run_response(L, chi, beta, n, J, h, g, 
-                 times, 
                  loops, steps, noise, seed, save=False):
     """
     Run the current-current response function calculation for given parameters.
@@ -302,18 +301,15 @@ def run_response(L, chi, beta, n, J, h, g,
         beta_state, H_sym, H_asym, q, loops=loops)
     print(f"Current response weights calculation took {time.time() - t:.4f} seconds.")
 
-    C_t = current_response(times, omega, weights, q)
-    D = D_estimate(times, omega, weights, q)
-
     if save:
-        fname = response_filename(L=L, chi=chi, beta=beta, n=n, J=J, h=h, g=g,
+        fname = spectrum_filename(L=L, chi=chi, beta=beta, n=n, J=J, h=h, g=g,
                                   loops=loops, steps=steps, noise=noise, seed=seed)
-        save_response(os.path.join(RUN_DIR, fname),
-            {"D": D, "C_t": C_t, "times": times, "omega": omega, "weights": weights, "a": a, "b": b},
+        save_spectrum(os.path.join(RUN_DIR, fname),
+            {"omega": omega, "weights": weights, "a": a, "b": b},
             {"L": L, "chi": chi, "beta": beta, "n": n, "J": J, "h": h, "g": g,"loops": loops, "steps": steps, "noise": noise, "seed": seed}
             )
 
-    return D, C_t, times, omega, weights, a, b
+    return omega, weights, a, b
 
 def plot_response(times, C_t, D, omega, weights, q, title=None, save_plot=False):
     fig, ax = plt.subplots(1, 3, figsize=(16, 6))
@@ -343,7 +339,7 @@ def plot_response(times, C_t, D, omega, weights, q, title=None, save_plot=False)
         fig.suptitle(title, fontsize=16)
     plt.tight_layout()
     if save_plot:    
-        plt.savefig(os.path.join(FIG_DIR, response_filename(**run_params).replace('.h5', '.png')))
+        plt.savefig(os.path.join(FIG_DIR, spectrum_filename(**run_params).replace('.h5', '.png')))
     
     plt.show()
 
@@ -358,44 +354,49 @@ def get_response(**params):
     """
     Given a set of parameters, load the response function data if it exists, otherwise run the calculation and save the results.
     """
-    fname = response_filename(**params)
+    fname = spectrum_filename(**params)
     path = os.path.join(RUN_DIR, fname)
     if os.path.exists(path):
         print("Response calculation already exists. Loading response...")
-        return load_response(path)
+        r, p = load_spectrum(path)
     else:
-        D, C_t, times, omega, weights, a, b = run_response(**params, save=False)
-        save_response(path, {"D": D, "C_t": C_t, "omega": omega, "times": params['times'], "weights": weights, "a": a, "b": b}, params)
-        return {"D": D, "C_t": C_t, "times": params['times'], "omega": omega, "weights": weights, "a": a, "b": b}, params
+        omega, weights, a, b = run_response(**params, save=True)
+        r, p = {"omega": omega, "weights": weights, "a": a, "b": b}, params
+    return r, p
 
-def compare_response(param_list, compute_missing=False, t_min=0.1, n_t=2000):
-    missing_runs = [p for p in param_list if not os.path.exists(os.path.join(RUN_DIR, response_filename(**p)))]
+def compare_response(param_list, compute_missing=False, t_range=(0.1, 200), n_t=2000):
+    missing_runs = [p for p in param_list if not os.path.exists(os.path.join(RUN_DIR, spectrum_filename(**p)))]
     print(f"Missing runs: {len(missing_runs)}.")
     if not compute_missing:
         print(f"Running comparison only for existing runs")
-        param_list = [p for p in param_list if  os.path.exists(os.path.join(RUN_DIR, response_filename(**p)))]
+        param_list = [p for p in param_list if  os.path.exists(os.path.join(RUN_DIR, spectrum_filename(**p)))]
     runs = [get_response(**params) for params in param_list]
-    var_params = [k for k in param_list[0] if k != "times"
-                  and len({p[k] for p in param_list}) > 1]
+    var_params = [k for k in param_list[0]
+                  if len({p[k] for p in param_list}) > 1]
+    if t_range[1]> 0.45*max(p["loops"] for p in param_list):
+        print(f"Warning: maximum time {t_range[1]} is greater than limit implied by largest loops parameter.")
 
-    colours = plt.cm.viridis(np.linspace(0.8, 0.1, len(runs)))
+    colours = plt.cm.magma(np.linspace(0.9, 0.2, len(runs)))
 
     fig, ax = plt.subplots(1, 3, figsize=(18,5))
     for (r, p), c in zip(runs, colours):
         param_label = ", ".join(f'{k} = {p[k]}' for k in var_params)
         omega, weights = r["omega"], r["weights"]
         q = 2 * np.pi * p["n"] / p["L"]
+
         # Different times for different plots
-        t_lin = np.linspace(0, 0.47 * p["loops"], n_t)
-        t_log = np.geomspace(t_min, r["times"][-1], n_t)
+        t_lin = np.linspace(0, t_range[1], n_t)
+        t_log = np.geomspace(*t_range, n_t)
+        
 
         C_hh = 2 * np.cos(np.outer(t_lin, omega)) @ weights      
         C_hh0 = 2 * np.sum(weights)
         C_JJ = current_response(t_log, omega, weights, q)
         C_JJ0 = current_response(np.zeros(1), omega, weights, q)[0]
+        D = D_estimate(t_lin, omega, weights, q)
 
         ax[0].plot(t_lin, C_hh / C_hh0, color=c, label=param_label)
-        ax[1].plot(r["times"], r["D"], color=c, label=param_label)  
+        ax[1].plot(t_lin, D, color=c, label=param_label)  
         ax[2].plot(t_log, C_JJ / C_JJ0, color=c, label=param_label)
 
     ax[0].set_xlabel("Time")
@@ -417,20 +418,21 @@ def compare_response(param_list, compute_missing=False, t_min=0.1, n_t=2000):
     fig.tight_layout()
 
     tag = "_".join(f"{k}-" + "-".join(f"{p[k]:g}" for p in param_list) for k in var_params)
-    fname = os.path.join(FIG_DIR, f"scan_{tag}_" + response_filename(**param_list[0]).replace('.h5', '.png'))
+    fname = os.path.join(FIG_DIR, f"scan_{tag}_" + spectrum_filename(**param_list[0]).replace('.h5', '.png'))
     fig.savefig(fname)
     plt.show()
 
-def response_filename(**params):
-    return f"TFI_J_{params['J']}_h_{params['h']}_g_{params['g']}_L_{params['L']}_D_{params['chi']}_beta_{params['beta']:g}_noise_{params['noise']:g}_seed_{params['seed']}_response_n_{params['n']}_m_{params['loops']}.h5"
+def spectrum_filename(**p):
+    return (f"TFI_J_{p['J']}_h_{p['h']}_g_{p['g']}_L_{p['L']}_D_{p['chi']}_beta_{p['beta']:g}"
+            f"_steps_{p['steps']}_noise_{p['noise']:g}_seed_{p['seed']}_n_{p['n']}_m_{p['loops']}_spectrum.h5")
 
-def save_response(path, results, params):
+def save_spectrum(path, results, params):
     with h5py.File(path, "w") as f:
         f.attrs.update(params)                  # dict of scalars/strings
         for key, value in results.items():
             f.create_dataset(key, data=value)
 
-def load_response(path):
+def load_spectrum(path):
     with h5py.File(path, "r") as f:
         params = dict(f.attrs)                  # copy out before the file closes
         results = {key: f[key][()] for key in f.keys()}   # [()] reads into a numpy array
@@ -439,14 +441,13 @@ def load_response(path):
 ###
 
 run_params = {'L': 101, 'chi': 32, 'beta': 0.01, 'n': 1,
-                'J': 0.25, 'h': 0.125, 'g': -0.2625, 
-                'times': np.linspace(0, 100, 1000), 
+                'J': 0.25, 'h': 0.125, 'g': -0.2625,  
                 'loops': 500, 'steps': 100, 'noise': 1e-14, 'seed': 42}
 
 if __name__ == "__main__" :
     # Check run parameters don't already exist in run directory
     base = run_params
-    scan_params = [base | {"beta": b} for b in (0.1, 0.2, 0.3, 0.4)]
+    scan_params = [base | {"chi": x} for x in (20, 30, 40, 50)]
     compare_response(scan_params, compute_missing=True)
 
 
