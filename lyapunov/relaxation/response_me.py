@@ -141,6 +141,18 @@ def D_estimate(t, omega, weight, q):
     h_q_projected_variance = 2*np.cos(np.outer(t, omega)) @ (weight)
     return current_integral / h_q_projected_variance
 
+def fit_D(t, C_norm, q, window):
+    """
+    Fit a linear function to the diffusion coefficient estimate
+    log(E(t)) = log(E(0)) - q^2 D(t) * t in the range [t_min, t_max].
+    Use as the fit variable C_norm = C_hh(t) / C_hh(0) which is just the
+    linear response expectation.
+    """
+    m = (t >= window[0]) & (t <= window[1]) & (C_norm > 0.03)   # avoid log of noise or zero crossings
+    if m.sum() < 30:
+        return np.nan
+    return -np.polyfit(t[m], np.log(C_norm[m]), 1)[0] / q**2
+
 def build_fourier_energy_density(H_sym, q):
     """
     Build the q fourier component of the energy densitry operator h_q = sum_i e^{i q r_i} h_i, where h_i is the local energy density operator at site i.
@@ -422,6 +434,62 @@ def compare_response(param_list, compute_missing=False, t_range=(0.1, 200), n_t=
     fig.savefig(fname)
     plt.show()
 
+def compare_D_estimates(param_list, compute_missing=False, t_range=(100, 200), n_t=1000, save=True):
+    var_params = [k for k in param_list[0]
+                  if len({p[k] for p in param_list}) > 1]
+    if not len(var_params) == 1:
+        raise ValueError("compre_D_estimates only supports varying one parameter at a time.")
+    missing_runs = [p for p in param_list if not os.path.exists(os.path.join(RUN_DIR, spectrum_filename(**p)))]
+    print(f"Missing runs: {len(missing_runs)}.")
+    if not compute_missing:
+        print(f"Running comparison only for existing runs")
+        param_list = [p for p in param_list if  os.path.exists(os.path.join(RUN_DIR, spectrum_filename(**p)))]
+    runs = [get_response(**params) for params in param_list]
+
+    if t_range[1]> 0.45*max(p["loops"] for p in param_list):
+        print(f"Warning: maximum time {t_range[1]} is greater than limit implied by largest loops parameter.")
+
+    colours = plt.cm.magma(np.linspace(0.9, 0.2, len(runs)))
+
+    fig, ax = plt.subplots(1, 1, figsize=(8,5))
+
+    D_fits=[]
+    fit_params=[]
+    plot_col=[]
+
+    for (r, p), c in zip(runs, colours):
+        omega, weights = r["omega"], r["weights"]
+        q = 2 * np.pi * p["n"] / p["L"]
+
+        t_lin = np.linspace(0, t_range[1], n_t)
+        C_hh = 2 * np.cos(np.outer(t_lin, omega)) @ weights      
+        C_hh0 = 2 * np.sum(weights)
+
+        D_fits.append(fit_D(t_lin, C_hh/C_hh0, 2*np.sin(q/2), t_range)) # Exact q factor for D estimate
+        fit_params.append(p[var_params[0]])
+        plot_col.append(c)
+        
+
+    D_arr = np.array(D_fits)
+    p_arr = np.abs(np.array(fit_params))    # Otherwise negative parameters crash
+    m, c = np.polyfit(np.log(np.abs(p_arr)), np.log(np.abs(D_arr)), 1)
+    plot_x = np.geomspace(np.min(p_arr), np.max(p_arr), 50)
+
+    ax.plot(plot_x, np.exp(m * np.log(plot_x) + c), "--", color='grey', label=rf"$D \propto {var_params[0]}^{{{m:.2f}}}$")
+
+    for param, D, c in zip(fit_params, D_fits, plot_col):
+        ax.plot(param, D, "o", color=c, ms=7)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.legend()
+    ax.set_xlabel(f"|{var_params[0]}|"); ax.set_ylabel("D fit")
+    if save:
+        tag = "_".join(f"{k}-" + "-".join(f"{p[k]:g}" for p in param_list) for k in var_params)
+        fname = os.path.join(FIG_DIR, f"D_fit_{tag}_" + spectrum_filename(**param_list[0]).replace('.h5', '.png'))
+        fig.savefig(fname)
+    plt.show()
+
+
+
 def spectrum_filename(**p):
     return (f"TFI_J_{p['J']}_h_{p['h']}_g_{p['g']}_L_{p['L']}_D_{p['chi']}_beta_{p['beta']:g}"
             f"_steps_{p['steps']}_noise_{p['noise']:g}_seed_{p['seed']}_n_{p['n']}_m_{p['loops']}_spectrum.h5")
@@ -440,14 +508,14 @@ def load_spectrum(path):
 
 ###
 
-run_params = {'L': 101, 'chi': 32, 'beta': 0.01, 'n': 1,
+run_params = {'L': 201, 'chi': 48, 'beta': 0.01, 'n': 1,
                 'J': 0.25, 'h': 0.125, 'g': -0.2625,  
-                'loops': 500, 'steps': 100, 'noise': 1e-14, 'seed': 42}
+                'loops': 500, 'steps': 200, 'noise': 1e-14, 'seed': 42}
 
 if __name__ == "__main__" :
     # Check run parameters don't already exist in run directory
     base = run_params
-    scan_params = [base | {"chi": x} for x in (20, 30, 40, 50)]
+    scan_params = [base | {"h": x} for x in (0.05, 0.075, 0.1, 0.125, 0.15)]
     compare_response(scan_params, compute_missing=True)
 
 
