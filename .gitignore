@@ -7,3 +7,6 @@ lyapunov/relaxation/scan_results.pkl
 lyapunov/relaxation/bond_scan_results.pkl
 lyapunov/relaxation/bond_push_results.pkl
 lyapunov/relaxation/l_push_results.pkl
+
+# Don't track the runs, just a placeholder for them during a session.
+lyapunov/relaxation/runs/

@@ -29,13 +29,16 @@ import qtensor.thermofield as thf
 import qtensor.simulation.updatemethod as methods
 import lyapunov.relaxation.tangent_hamiltonian_me  as tangent
 
-RUN_DIR = r"C:\Users\charl\lyapunov_runs"
-# FIG_DIR = r"C:\Users\charl\lyapunov_runs\figures"
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECTRUM_DIR = os.path.join(HERE, "spectra")
 FIG_DIR = os.path.join(HERE, "figures")
-
-# Change this as appropriate to your system. This is where the results will be saved.
+if os.name == 'nt':
+    RUN_DIR = r"C:\Users\charl\lyapunov_runs"
+else: 
+    RUN_DIR = os.path.join(HERE, "runs")
+os.makedirs(RUN_DIR, exist_ok=True)
+os.makedirs(FIG_DIR, exist_ok=True)
 
 def current_response_weights(psi_beta, H_sym, H_asym, q):
     """
