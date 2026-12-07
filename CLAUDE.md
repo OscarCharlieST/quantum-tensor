@@ -2,6 +2,20 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Rules for working in this repo
+
+- **Don't add or edit Python files (`.py`) in the repo without asking first.** The user wants to keep
+  understanding their own code. New code goes in the session scratchpad by default; propose moving it
+  into the repo and wait for a yes.
+- Updating this CLAUDE.md is fine whenever it's warranted.
+- Generating data and figures through the repo's own functions is fine, e.g. spectra written to
+  `lyapunov/relaxation/spectra/` and figures to `lyapunov/relaxation/figures/` by `response_me.py`.
+- Cloud sessions (Linux container, `quantum-tensor` environment): the system Python has the deps.
+  `python3 path/to/script.py` can't import `qtensor`, because the script's folder goes on `sys.path`
+  instead of the repo root. From the repo root, use `python3 -m pkg.module`, or prefix
+  `PYTHONPATH=.`. numpy is 2.x there, so `updatemethod.exact_method` (`np.product`) fails; the Lanczos
+  path is unaffected.
+
 ## What this is
 
 A personal research toolkit for simulating 1D quantum spin chains with matrix product states (MPS),
