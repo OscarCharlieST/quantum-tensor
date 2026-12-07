@@ -31,6 +31,8 @@ import lyapunov.relaxation.tangent_hamiltonian_me  as tangent
 
 RUN_DIR = r"C:\Users\charl\lyapunov_runs"
 FIG_DIR = r"C:\Users\charl\lyapunov_runs\figures"
+HERE = os.path.dirname(os.path.abspath(__file__))
+SPECTRUM_DIR = os.path.join(HERE, "spectra")
 
 # Change this as appropriate to your system. This is where the results will be saved.
 
@@ -316,7 +318,7 @@ def run_response(L, chi, beta, n, J, h, g,
     if save:
         fname = spectrum_filename(L=L, chi=chi, beta=beta, n=n, J=J, h=h, g=g,
                                   loops=loops, steps=steps, noise=noise, seed=seed)
-        save_spectrum(os.path.join(RUN_DIR, fname),
+        save_spectrum(os.path.join(SPECTRUM_DIR, fname),
             {"omega": omega, "weights": weights, "a": a, "b": b},
             {"L": L, "chi": chi, "beta": beta, "n": n, "J": J, "h": h, "g": g,"loops": loops, "steps": steps, "noise": noise, "seed": seed}
             )
@@ -367,7 +369,7 @@ def get_response(**params):
     Given a set of parameters, load the response function data if it exists, otherwise run the calculation and save the results.
     """
     fname = spectrum_filename(**params)
-    path = os.path.join(RUN_DIR, fname)
+    path = os.path.join(SPECTRUM_DIR, fname)
     if os.path.exists(path):
         print("Response calculation already exists. Loading response...")
         r, p = load_spectrum(path)
@@ -377,11 +379,11 @@ def get_response(**params):
     return r, p
 
 def compare_response(param_list, compute_missing=False, t_range=(0.1, 200), n_t=2000):
-    missing_runs = [p for p in param_list if not os.path.exists(os.path.join(RUN_DIR, spectrum_filename(**p)))]
+    missing_runs = [p for p in param_list if not os.path.exists(os.path.join(SPECTRUM_DIR, spectrum_filename(**p)))]
     print(f"Missing runs: {len(missing_runs)}.")
     if not compute_missing:
         print(f"Running comparison only for existing runs")
-        param_list = [p for p in param_list if  os.path.exists(os.path.join(RUN_DIR, spectrum_filename(**p)))]
+        param_list = [p for p in param_list if  os.path.exists(os.path.join(SPECTRUM_DIR, spectrum_filename(**p)))]
     runs = [get_response(**params) for params in param_list]
     var_params = [k for k in param_list[0]
                   if len({p[k] for p in param_list}) > 1]
@@ -439,7 +441,7 @@ def compare_D_estimates(param_list, compute_missing=False, t_range=(100, 200), n
                   if len({p[k] for p in param_list}) > 1]
     if not len(var_params) == 1:
         raise ValueError("compre_D_estimates only supports varying one parameter at a time.")
-    missing_runs = [p for p in param_list if not os.path.exists(os.path.join(RUN_DIR, spectrum_filename(**p)))]
+    missing_runs = [p for p in param_list if not os.path.exists(os.path.join(SPECTRUM_DIR, spectrum_filename(**p)))]
     print(f"Missing runs: {len(missing_runs)}.")
     if not compute_missing:
         print(f"Running comparison only for existing runs")
