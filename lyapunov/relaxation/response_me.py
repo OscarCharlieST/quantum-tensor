@@ -30,9 +30,10 @@ import qtensor.simulation.updatemethod as methods
 import lyapunov.relaxation.tangent_hamiltonian_me  as tangent
 
 RUN_DIR = r"C:\Users\charl\lyapunov_runs"
-FIG_DIR = r"C:\Users\charl\lyapunov_runs\figures"
+# FIG_DIR = r"C:\Users\charl\lyapunov_runs\figures"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECTRUM_DIR = os.path.join(HERE, "spectra")
+FIG_DIR = os.path.join(HERE, "figures")
 
 # Change this as appropriate to your system. This is where the results will be saved.
 
@@ -445,7 +446,7 @@ def compare_D_estimates(param_list, compute_missing=False, t_range=(100, 200), n
     print(f"Missing runs: {len(missing_runs)}.")
     if not compute_missing:
         print(f"Running comparison only for existing runs")
-        param_list = [p for p in param_list if  os.path.exists(os.path.join(RUN_DIR, spectrum_filename(**p)))]
+        param_list = [p for p in param_list if  os.path.exists(os.path.join(SPECTRUM_DIR, spectrum_filename(**p)))]
     runs = [get_response(**params) for params in param_list]
 
     if t_range[1]> 0.45*max(p["loops"] for p in param_list):
