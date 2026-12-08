@@ -8,6 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   understanding their own code. New code goes in the session scratchpad by default; propose moving it
   into the repo and wait for a yes.
 - Updating this CLAUDE.md is fine whenever it's warranted.
+- **Cloud sessions commit and push to the `mobile` branch**, which logs all cloud work. Use it instead of
+  a session-generated `claude/...` branch; that name can't be created anyway, because a branch named
+  `claude` exists on the remote.
 - Generating data and figures through the repo's own functions is fine, e.g. spectra written to
   `lyapunov/relaxation/spectra/` and figures to `lyapunov/relaxation/figures/` by `response_me.py`.
 - Cloud sessions (Linux container, `quantum-tensor` environment): the system Python has the deps.
