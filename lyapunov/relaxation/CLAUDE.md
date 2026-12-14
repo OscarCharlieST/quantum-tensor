@@ -27,6 +27,10 @@
 
 ## Results discipline
 
+**System size (user, 2026-12-14): quantitative results are at L = 201, with
+L = 101 as the convergence check. L = 51 is for feasibility tests only;
+don't quote L = 51 D values as results.**
+
 Don't jump to conclusions from a single good-looking curve. A D estimate
 counts only after convergence and scaling have been checked in **every**
 direction, each reported separately:
@@ -670,12 +674,13 @@ cleared (checked 2026-11-05); these notes are the only surviving record.
         two sizes in one q fit (the pooled fit gives a flat slope, 1.24).
       - Figure: FIG_DIR/qscan_plateau2_L201_L101_DAOEq_m_300.png; script
         qscan201_analyse.py (scratchpad).
-- **Reverse imaginary-time test (2026-12-08, cloud session)**, quarter
-      DAOE, L = 51, χ = 24, seed 42, noise 1e-14, n = 1, m = 300. Built to
+- **Reverse imaginary-time test (2026-12-08, cloud session) — feasibility
+      test only (L = 51)**, quarter DAOE, L = 51, χ = 24, seed 42, noise 1e-14, n = 1, m = 300. Built to
       β′ = 0.01 with finite_T_thermofield(0.01, steps=200), then back with
       finite_T_thermofield(−0.01, steps=200): 201 evolutions each way, so
       the reversal exactly undoes the forward build. 14 min each way here;
-      Lanczos ~65 min per state (3 in parallel, oversubscribed BLAS).
+      Lanczos took ~65 min per state only because 3 processes oversubscribed
+      BLAS threads; with OMP_NUM_THREADS set, m = 300 takes ~35 s here.
       - Reversed state = exact inf-T TFD to 1e-16 (fidelity with the
         noiseless χ = 1 TFD); the forward state had 1.5e-4 infidelity. Centre
         Schmidt tail: raw 2.7e-14, 1e-14, 1e-14, then ~1e-28; reversed all
