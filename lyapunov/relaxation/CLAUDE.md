@@ -670,6 +670,38 @@ cleared (checked 2026-11-05); these notes are the only surviving record.
         two sizes in one q fit (the pooled fit gives a flat slope, 1.24).
       - Figure: FIG_DIR/qscan_plateau2_L201_L101_DAOEq_m_300.png; script
         qscan201_analyse.py (scratchpad).
+- **Reverse imaginary-time test (2026-12-08, cloud session)**, quarter
+      DAOE, L = 51, χ = 24, seed 42, noise 1e-14, n = 1, m = 300. Built to
+      β′ = 0.01 with finite_T_thermofield(0.01, steps=200), then back with
+      finite_T_thermofield(−0.01, steps=200): 201 evolutions each way, so
+      the reversal exactly undoes the forward build. 14 min each way here;
+      Lanczos ~65 min per state (3 in parallel, oversubscribed BLAS).
+      - Reversed state = exact inf-T TFD to 1e-16 (fidelity with the
+        noiseless χ = 1 TFD); the forward state had 1.5e-4 infidelity. Centre
+        Schmidt tail: raw 2.7e-14, 1e-14, 1e-14, then ~1e-28; reversed all
+        filled at the ~1e-15 rounding floor (1.2e-15 … 3e-16).
+      - Fit 4D′ [60, 120]: raw 2.54 (no plateau, rises 1.27 → 2.75 over
+        t′ = 15–120), forward 0.58 (peak ~1.6 at t′ ≈ 20, then 0.47–0.6),
+        **reversed 0.86, flat from t′ ≈ 15** (0.96, 0.92, 0.90, 0.87 at
+        t′ = 15, 30, 60, 120); C_JJ almost free of ringing.
+      - b0–b4 for raw and forward agree to 0.1%, but **reversed b2 is 8.5%
+        lower** (0.646 vs 0.705) and b4 is 3% higher: null-direction content
+        reaches lower order than in the earlier tests (b4 upward only).
+      - Caveat: L = 51 / χ = 24 is not a good reference. The forward state
+        gives 0.58, where L = 101 χ = 40 gives 1.48, and the exact value is
+        ≈ 1.27–1.35, so the reversed 0.86 is still ~35% low. Single seed. Next:
+        repeat at L = 101 χ = 40, where raw and forward spectra already exist.
+      - Spectra in SPECTRUM_DIR: L_51_D_24 beta_0/steps_0 (raw), beta_0.01/
+        steps_200 (forward), and the same name with "_reversed" (attr
+        "reversed" describes it). Figure:
+        FIG_DIR/reverse_test_L51_D24_DAOEq_beta_0.01_m_300.png. Scripts
+        (build/spec/diag/analyse.py) stayed in the session scratchpad.
+- **β′ → 0 extrapolation figure (2026-12-08)**: 4D′ fits for the L = 101
+      χ = 40 and L = 201 χ = 48 sweeps, with D0 + aβ′² fitted over
+      0 < β′ ≤ 0.02. Both give 4D′₀ ≈ 1.60, but a quadratic is the wrong
+      model across the two plateaus (≈1.6 and 1.26), so the intercept just
+      tracks the first plateau. Plotting check, not a result.
+      FIG_DIR/beta_sweep_extrap_L101_L201_DAOEq_m_300.png.
   - **Exact check at the Leviatan point (2026-12-06)**, same method
     (sparse expm_multiply + typicality, infinite T), L = 14/16/18 with
     8/6/3 states, t ≤ 60. Per-state sd of D(t) ≈ 1% (L = 16/18).
