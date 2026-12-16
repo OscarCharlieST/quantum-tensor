@@ -762,6 +762,24 @@ cleared (checked 2026-11-05); these notes are the only surviving record.
         Figure: FIG_DIR/roundtrip_L101_D40_DAOEq_beta_-0.01_to_0.08_m_300.png.
         Costs (OMP_NUM_THREADS=1, 4 processes): 2.2 s per evolution,
         ~195 s per m = 300 spectrum. Scripts stayed in the scratchpad.
+      - **Noiseless round trip (2026-12-16)**: same build from
+        inf_T_thermofield(101, 40, noise=0), to β′ = 0.01 and back. Two
+        simultaneous runs were bit-identical (states and b_n), so it is
+        deterministic on one machine; the zero-block completion is still
+        LAPACK's choice, so cross-machine agreement is untested. Much worse
+        than noise 1e-14:
+        - raw: **b0 +412%** (noisy: exact), 4D′ fit 0.16, D(t′) swings
+          −2 … 6;
+        - forward: b2 −29% (noisy exact to b3), 4D′ 1.64, oscillating;
+        - round trip: b0 −2.6%, b2 +15%, b3 +73%, 4D′ 4.1, rising with no
+          plateau.
+        The noise is what makes the completion generic, and a generic
+        completion is what gets b0–b3 right; the round trip does not
+        repair a structured one. Cause of the raw b0 error not traced
+        (exact-zero Schmidt values in canonical_states are the first
+        suspect). Spectra: L_101_D_40 ..._noise_0_seed_none_..., "_cloud"
+        (raw, forward) and "_roundtrip". Figure:
+        FIG_DIR/noiseless_roundtrip_L101_D40_DAOEq_beta_0.01_m_300.png.
   - **Exact check at the Leviatan point (2026-12-06)**, same method
     (sparse expm_multiply + typicality, infinite T), L = 14/16/18 with
     8/6/3 states, t ≤ 60. Per-state sd of D(t) ≈ 1% (L = 16/18).
