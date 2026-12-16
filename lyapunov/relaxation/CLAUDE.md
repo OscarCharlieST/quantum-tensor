@@ -707,6 +707,61 @@ cleared (checked 2026-11-05); these notes are the only surviving record.
       model across the two plateaus (≈1.6 and 1.26), so the intercept just
       tracks the first plateau. Plotting check, not a result.
       FIG_DIR/beta_sweep_extrap_L101_L201_DAOEq_m_300.png.
+- **Round trips at L = 101 (2026-12-14 to 16, cloud session)**, quarter
+      DAOE, χ = 40, seeds 42 and 7, noise 1e-14, n = 1, m = 300. One forward
+      build per seed with snapshot S taken after S + 1 evolutions (β′ =
+      S·5e-5, the sweep convention), then S + 1 evolutions of the opposite
+      step back to β′ = 0. Depths β′ = 0.005, 0.01, 0.02 … 0.08 and −0.005,
+      −0.01 (negative β′: the same build with the step sign flipped).
+      - **Exact inf-T b0–b8 at L = 101** (MPS Lanczos of the tangent
+        response from the χ = 1 TFD, compressed to χ′ = 48, discarded weight
+        ≤ 8e-23): 0.01588, 0.45276, 0.70136, 0.71088, 1.00783, 1.28209,
+        1.56836, 1.69769, 1.92046. File in SPECTRUM_DIR:
+        ..._L_101_n_1_exact_infT_lanczos_b0-8.h5.
+      - Fit 4D′ [60, 120], seeds 42 / 7 (raw seeds 3.04 / 3.54):
+
+        | β′ | round trip | forward |
+        |---|---|---|
+        | −0.01 | 1.32 / 1.29 | 1.51 / 1.58 |
+        | −0.005 | 1.48 / 1.53 | 1.69 / 1.76 |
+        | 0.005 | 1.51 / 1.63 | 1.74 / 1.82 |
+        | 0.01 | 1.33 / 1.41 | 1.54 / 1.54 |
+        | 0.02 | 1.00 / 0.96 | 1.15 / 1.15 |
+        | 0.03 | 0.55 / 0.52 | 0.64 / 0.71 |
+        | 0.04 | 0.76 / 0.72 | 0.61 / 0.68 |
+        | 0.05 | 0.74 / 0.76 | 0.63 / 0.72 |
+        | 0.06 | 0.74 / 0.74 | 0.80 / 0.91 |
+        | 0.07 | 0.78 / 0.75 | 1.68 / 1.87 |
+        | 0.08 | 0.72 / 0.78 | 4.0 / 3.85 |
+
+      - **Round trips equilibrate fast but to an uncontrolled value.**
+        D(t′) is flat (2–6%) from t′ ≈ 20–30 at every depth. The plateau
+        falls with depth to 0.03, then **saturates at 4D′ ≈ 0.75 ± 0.03 for
+        β′ = 0.04–0.08**, both seeds, with a fixed low-order signature (b2
+        −6%, b3 −2%, b4 +10–18%) for 0.04–0.07; at 0.08 b2 −9%, b3 +15%.
+        So the return leg forgets the path once it is long enough, but
+        lands on a fixed point that is not the exact inf-T tangent space.
+        b5+ stay scattered (30–120%), seed spread 10–30%.
+      - **Depth, not sign, sets the round-trip error**: ±0.005 and ±0.01
+        give matching fits and b_n signatures (b4 ≈ +0.9 at ±0.01).
+      - **Forward snapshots**: b0–b3 exact at every β′; b4 13–16% low on
+        the first plateau (β′ ≤ 0.01) and exact (0.2%) from 0.02, matching
+        the second plateau; b5+ 13–23% low. Seed spread 0.2–0.4%. b0
+        shifts odd in β′ (±0.1%). From 0.06 the fit rises (1.8 at 0.07, ~4
+        at 0.08, no plateau) with almost no change in b0–b8, so a nine-
+        coefficient check misses it.
+      - **Cross-machine systematic**: same seed and code as the user's
+        machine, but b_n differ from b4 (built states) or b1 (raw), giving
+        4–10% in D (seed 42, 4D′ here / repo: raw 3.04 / 2.96, β′ 0.005
+        1.74 / 1.61, 0.01 1.54 / 1.48, 0.02 1.15 / 1.27). Thread count 1
+        vs 2 was bit-identical. So the null-direction content is machine
+        dependent; forward spectra from this run carry "_cloud".
+      - Spectra in SPECTRUM_DIR, L_101_D_40, seeds 42 and 7: raw
+        (beta_0/steps_0) and forward snapshots with "_cloud", returned
+        states with "_roundtrip" (attrs "state" and "source" describe each).
+        Figure: FIG_DIR/roundtrip_L101_D40_DAOEq_beta_-0.01_to_0.08_m_300.png.
+        Costs (OMP_NUM_THREADS=1, 4 processes): 2.2 s per evolution,
+        ~195 s per m = 300 spectrum. Scripts stayed in the scratchpad.
   - **Exact check at the Leviatan point (2026-12-06)**, same method
     (sparse expm_multiply + typicality, infinite T), L = 14/16/18 with
     8/6/3 states, t ≤ 60. Per-state sd of D(t) ≈ 1% (L = 16/18).
