@@ -817,6 +817,71 @@ cleared (checked 2026-11-05); these notes are the only surviving record.
         3.5, 48 7.3, 64 12.4, 80 22.5. m = 300 spectrum: ~38 min at
         χ = 80, ~20 at 64. Whole scan ~9 h wall clock. Snapshot states
         (up to ~200 MB each at χ = 80) were not kept in the repo.
+- **Operator-string tangent spaces (2026-12-20, cloud session)**, the
+      user's idea of choosing the padding directions up front instead of
+      building them. Quarter DAOE, L = 101, exact inf-T TFD (no β-build),
+      n = 1, m = 300, or m = 500 where t* = m/b∞ was too short. Fit 4D′
+      over [60, 120].
+      - **Construction.** At β = 0, O|TFD⟩ = vec(O)/√2 is a product state,
+        so no TDVP is needed: the bond states can be written down.
+        - Left states at bond p: all Pauli strings on the last
+          min(ℓ, p+1, L−1−p) sites. Right states mirror this.
+        - The rest of χ is filled with random orthonormal states (the
+          "bath").
+        - The result is exact isometries contracting to the TFD. They were
+          injected by replacing `tangent.canonical_states` inside a
+          scratchpad driver, with no repo edit.
+        - Check at L = 6, brute force: with χ = 4^ℓ, T is exactly
+          span{non-identity Pauli strings of length ≤ 2ℓ+1}, dimension
+          207 at ℓ = 1 and 1791 at ℓ = 2. The user's Lanczos matches dense
+          Lanczos of P H_asym P to 2e-13.
+        - So this is a hard, DAOE-like length cutoff without DAOE's
+          damping.
+      - Results, 4D′ (bath = χ − 4^ℓ random states):
+
+        | strings kept | bath | 4D′ | b_n vs exact |
+        |---|---|---|---|
+        | none (ℓ = 0) | 15 / 63 | 9–45, no plateau | b0 +1234% |
+        | length ≤ 3 | 0 / 12 / 60 / 124 | ballistic / 2.22–2.37 / 1.97 / 1.96 | b0–b3 exact, b4 −15…−28% |
+        | length ≤ 5 | 0 / 48 / 112 | ballistic / 1.82 / 1.74 | b0–b7 exact, b8 −0.3% |
+        | length ≤ 7 | 0 / 16 / 64 | ballistic / 1.94 (rising) / 1.67 | b0–b8 exact (≤1e-12) |
+
+        - "Exact" means agreement to ≤ 1e-10 with the exact inf-T b0–b8
+          file.
+        - Seed spread is 0.2–0.4% for bath ≥ 48 and 6% at bath 12.
+        - At length ≤ 7 with bath 64, D(t′) still creeps up 2% across the
+          window (1.657 → 1.691).
+        - m = 300 and m = 500 agree to 1e-3 in C up to t′ ≈ 100 (ℓ = 3)
+          and t′ ≈ 123 (χ = 128, ℓ = 2).
+      - **Strings alone are ballistic.** A finite q-sector (48, 768 and
+        12288 strings for lengths ≤ 3, 5, 7) under a Hermitian projection
+        has a discrete spectrum and so a Drude weight. A cutoff without
+        damping cannot dissipate. The decay has to come from a
+        near-continuum of extra directions.
+      - **A bath without strings is catastrophic.** The two-site terms of
+        h_q are not in T, so P h_q is not conserved (b0 off by 12×). Bond
+        states must at least contain the strings h is made of. This
+        probably also explains the noiseless raw b0 +412% (untested).
+      - **Strings plus a bath are deterministic but biased high.** 4D′
+        goes 1.96 → 1.74 → 1.67 with string length, against DAOE 1.40 and
+        the β′-built plateaus 1.48 and 1.26.
+        - The bath size matters as much as the strings. At ℓ = 1 the bath
+          has saturated by 60 states, at ℓ = 2 it has not by 112, and at
+          ℓ = 3, bath 16 vs 64 gives 1.94 vs 1.67.
+        - **Exact low-order b_n do not fix D.** The ℓ = 3 runs get all of
+          b0–b8 exact and give 1.67. The β′ = 0.015–0.02 built states get
+          only b0–b4 right (b5+ 13–23% low) and give 1.26.
+        - b∞ grows with ℓ: 2.2–2.3, 2.6 and 3.35 at ℓ = 1, 2, 3
+          (χ = 64–128). So longer strings need larger m: t* ≈ 90 at
+          m = 300 for ℓ = 3.
+      - Cost wall: χ ≥ 4^ℓ before any bath. At L = 101 (OMP_NUM_THREADS=1,
+        4 processes) a Lanczos step takes 0.10, 2.0, 3.5 and 11.7 s at
+        χ = 16, 64, 80, 128. ℓ = 4 (χ ≥ 256 plus a bath) would be
+        ~1 day per spectrum.
+      - Spectra (npz, not in the user's naming) and the figure
+        `strings_L101.png` are in the session scratchpad, along with the
+        scripts `string_mps.py`, `validate_small.py`, `run_string.py`
+        and `fig_strings.py`.
   - **Exact check at the Leviatan point (2026-12-06)**, same method
     (sparse expm_multiply + typicality, infinite T), L = 14/16/18 with
     8/6/3 states, t ≤ 60. Per-state sd of D(t) ≈ 1% (L = 16/18).
