@@ -780,6 +780,43 @@ cleared (checked 2026-11-05); these notes are the only surviving record.
         suspect). Spectra: L_101_D_40 ..._noise_0_seed_none_..., "_cloud"
         (raw, forward) and "_roundtrip". Figure:
         FIG_DIR/noiseless_roundtrip_L101_D40_DAOEq_beta_0.01_m_300.png.
+- **χ scan at L = 201 (2026-12-16/17, cloud session)**, quarter DAOE,
+      χ = 32, 48, 64, 80, seeds 7/13/21/42, noise 1e-14, n = 1, m = 300.
+      One build per (χ, seed) at Δβ′ = 5e-5, snapshots S = 200/300/400
+      (β′ = 0.01/0.015/0.02, sweep convention). Fit 4D′ [60, 120], mean
+      ± sem over 4 seeds:
+
+      | β′ | χ = 32 | χ = 48 | χ = 64 | χ = 80 |
+      |---|---|---|---|---|
+      | 0.01 | 1.59 ± 0.04 | 1.523 ± 0.006 | 1.490 ± 0.010 | 1.511 ± 0.010 |
+      | 0.015 | 1.18 ± 0.02 | 1.227 ± 0.007 | 1.245 ± 0.006 | 1.252 ± 0.011 |
+      | 0.02 | 1.16 ± 0.03 | 1.268 ± 0.011 | 1.236 ± 0.010 | 1.211 ± 0.017 |
+
+      - χ = 32 is not converged (seed sd 3–6× larger, offsets 0.06–0.1).
+      - β′ = 0.01: converged at ≈ 1.50 ± 0.02 from χ = 48, non-monotone.
+      - β′ = 0.015 rises 1.227 → 1.245 → 1.252, with shrinking steps.
+      - β′ = 0.02 falls 1.268 → 1.236 → 1.211: −0.057 from χ = 48 to 80,
+        about 2.8σ. A small residual χ drift, possibly not finished.
+      - **The two plateaus survive χ.** b4 ≈ 0.86 (0.843–0.871) at
+        β′ = 0.01 for every χ and seed; 0.995–0.997 at 0.015 and 0.02.
+        b0–b3 identical across χ, seeds and machines. So which plateau a
+        state lands on is set by build depth, not truncation. At χ = 80
+        the second plateau is 1.21–1.25, just below the exact/typicality
+        1.27–1.40.
+      - Plateaus flat over [60, 120]: peak-to-peak 0.013–0.029 at χ = 80.
+        Some D(t′) curves turn over sharply after t′ ≈ 130, outside the
+        window.
+      - Cross-machine, χ = 48 seeds 7/42 against the user's spectra:
+        0.7–1.6% in 4D′, tighter than the 4–10% seen at L = 101.
+      - Spectra in SPECTRUM_DIR under the plain user naming (L_201,
+        D_32/48/64/80, steps_200/300/400). The four that would overwrite
+        the user's own (χ = 48, seeds 42/7, β′ = 0.01/0.02) carry
+        "_cloud". Figure:
+        FIG_DIR/chi_scan_L201_D32-80_DAOEq_beta_0.01-0.02_m_300.png.
+      - Costs (OMP_NUM_THREADS=1, 4 processes), s per evolution: χ = 32
+        3.5, 48 7.3, 64 12.4, 80 22.5. m = 300 spectrum: ~38 min at
+        χ = 80, ~20 at 64. Whole scan ~9 h wall clock. Snapshot states
+        (up to ~200 MB each at χ = 80) were not kept in the repo.
   - **Exact check at the Leviatan point (2026-12-06)**, same method
     (sparse expm_multiply + typicality, infinite T), L = 14/16/18 with
     8/6/3 states, t ≤ 60. Per-state sd of D(t) ≈ 1% (L = 16/18).
