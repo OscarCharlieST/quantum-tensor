@@ -882,6 +882,49 @@ cleared (checked 2026-11-05); these notes are the only surviving record.
         `strings_L101.png` are in the session scratchpad, along with the
         scripts `string_mps.py`, `validate_small.py`, `run_string.py`
         and `fig_strings.py`.
+      - **String bath (2026-12-21)**: the bath filled with *long Pauli
+        strings* in place of random states. At each bond, keep all window
+        strings and draw the extra χ − 4^ℓ states uniformly from the
+        discarded one-site extensions of the previous bond's kept strings.
+        Bath strings then form lineages that grow by one site per bond
+        (median length at the middle bond: 13 at χ = 64 ℓ = 1, 5 at ℓ = 2,
+        9–12 at χ = 128 ℓ = 2, 5 at χ = 128 ℓ = 3). The tangent space is
+        then *only* strings: all strings of length ≤ 2ℓ+1 plus a random
+        subset of long ones (L = 6 brute force: dimension = predicted
+        string count, 1791 / 4095; user's Lanczos = dense to 2e-13).
+        m = 500, seeds 42 and 7, so t* = m/b∞ ≥ 149.
+
+        | χ, length ≤ | random bath 4D′ | string bath 4D′ | string-bath 4D(t′) at 20 / 40 / 60 / 90 / 120 |
+        |---|---|---|---|
+        | 64, 3 | 1.97 | −0.32 / 0.00 | 1.16–1.29, 0.75–1.02, 0.23–0.41, ≈ −0.2, −0.3 |
+        | 64, 5 | 1.82 | 0.75 / 0.81 | 1.26, 1.39, 1.21, 0.77, 0.39 |
+        | 128, 5 | 1.74 | 0.75 / 0.78 | 1.27, 1.36, 1.17, 0.76, 0.44 |
+        | 128, 7 | 1.67 | 1.36 / 1.32 | 1.23, 1.42, 1.45, 1.34, 1.17 |
+
+        - **No plateau anywhere.** D(t′) peaks (≈ 1.3 at length ≤ 3,
+          ≈ 1.4 at length 5, ≈ 1.45 at length 7, at t′ ≈ 20, 35 and 55)
+          and then falls. C_JJ develops a persistent negative lobe:
+          coherent backflow, the same signature as the β′ ≥ 0.0225
+          breakdown and the full-coupling DAOE failure. The fit values
+          above are not D estimates. Only the trend is meaningful.
+        - b0–b7 are exact for ℓ ≥ 2 (b8 −0.3%), as with the random bath.
+          The low-order b_n can't tell the two apart. The b_n tails are
+          spikier with the string bath (panel c).
+        - At ℓ = 2, χ = 64 and 128 agree to ~3%, so adding more
+          string-bath states doesn't help. The peak moves later and higher
+          as the exactly kept window grows.
+        - Reading: a space spanned only by Pauli strings has
+          sparse, graph-like H_asym couplings (string → string), with
+          dead ends where lineages stop. It reflects weight back coherently
+          instead of absorbing it. The random bath works because each of its
+          states is a dense superposition over many strings, which looks
+          like a continuum. So the decay channel needs to be *generic*,
+          not merely large or long-ranged. This fits the earlier finding
+          that structured completions (noiseless, zero pad) fail.
+        - Scripts (scratchpad): `string_bath_mps.py`, `validate_bath.py`,
+          `run_bath.py`, `bath_analyse.py`, `fig_bath.py`. Figure
+          `string_bath_L101.png`. Cost: 2.0 s/step at χ = 64 and 12.2 s/step
+          at χ = 128 (4 processes).
   - **Exact check at the Leviatan point (2026-12-06)**, same method
     (sparse expm_multiply + typicality, infinite T), L = 14/16/18 with
     8/6/3 states, t ≤ 60. Per-state sd of D(t) ≈ 1% (L = 16/18).
